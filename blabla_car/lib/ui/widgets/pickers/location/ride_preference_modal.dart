@@ -1,7 +1,7 @@
 import 'package:blabla_car/model/ride_pref/ride_pref.dart';
 import 'package:blabla_car/ui/theme/theme.dart';
 import 'package:blabla_car/ui/widgets/buttons/bla_icon_button.dart';
-import 'package:blabla_car/ui/widgets/pickers/bla_ride_preference_picker.dart';
+import 'package:blabla_car/ui/widgets/pickers/ride_preference/bla_ride_preference_picker.dart';
 import 'package:flutter/material.dart';
 
 //

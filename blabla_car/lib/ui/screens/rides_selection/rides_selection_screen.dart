@@ -2,7 +2,7 @@ import 'package:blabla_car/model/ride/ride.dart';
 import 'package:blabla_car/model/ride_pref/ride_pref.dart';
 import 'package:blabla_car/services/ride_prefs_service.dart';
 import 'package:blabla_car/services/rides_service.dart';
-import 'package:blabla_car/ui/screens/rides_selection/widgets/ride_preference_modal.dart';
+import 'package:blabla_car/ui/widgets/pickers/location/ride_preference_modal.dart';
 import 'package:blabla_car/ui/screens/rides_selection/widgets/rides_selection_header.dart';
 import 'package:blabla_car/ui/screens/rides_selection/widgets/rides_selection_tile.dart';
 import 'package:blabla_car/ui/theme/theme.dart';

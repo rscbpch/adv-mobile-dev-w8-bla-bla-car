@@ -3,7 +3,7 @@ import 'package:blabla_car/services/ride_prefs_service.dart';
 import 'package:blabla_car/ui/screens/home/widgets/home_history_tile.dart';
 import 'package:blabla_car/ui/screens/rides_selection/rides_selection_screen.dart';
 import 'package:blabla_car/ui/theme/theme.dart';
-import 'package:blabla_car/ui/widgets/pickers/bla_ride_preference_picker.dart';
+import 'package:blabla_car/ui/widgets/pickers/ride_preference/bla_ride_preference_picker.dart';
 import 'package:blabla_car/utils/animations_util.dart';
 import 'package:flutter/material.dart';
 
