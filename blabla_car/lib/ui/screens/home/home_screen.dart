@@ -1,11 +1,12 @@
 import 'package:blabla_car/model/ride_pref/ride_pref.dart';
-import 'package:blabla_car/services/ride_prefs_service.dart';
+import 'package:blabla_car/ui/states/ride_preference_state.dart';
 import 'package:blabla_car/ui/screens/home/widgets/home_history_tile.dart';
 import 'package:blabla_car/ui/screens/rides_selection/rides_selection_screen.dart';
 import 'package:blabla_car/ui/theme/theme.dart';
 import 'package:blabla_car/ui/widgets/pickers/ride_preference/bla_ride_preference_picker.dart';
 import 'package:blabla_car/utils/animations_util.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 const String blablaHomeImagePath = 'assets/images/blabla_home.png';
 
@@ -23,13 +24,11 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   void onRidePrefSelected(RidePreference selectedPreference) async {
-    // 1- Ask the service to update the current preference
-    RidePrefsService.selectPreference(selectedPreference);
+    // 1- Ask the state to update the current preference
+    context.read<RidePreferenceState>().selectPreference(selectedPreference);
 
     // 2 - Navigate to the rides screen
-    await Navigator.of(
-      context,
-    ).push(AnimationUtils.createBottomToTopRoute(RidesSelectionScreen()));
+    await Navigator.of(context).push(AnimationUtils.createBottomToTopRoute(RidesSelectionScreen()));
 
     // 3 - After wait  - Update the state   - TODO Improve this with proper state managagement
     setState(() {});
@@ -47,10 +46,7 @@ class _HomeScreenState extends State<HomeScreen> {
         SizedBox(height: 16),
         Align(
           alignment: AlignmentGeometry.center,
-          child: Text(
-            "Your pick of rides at low price",
-            style: BlaTextStyles.heading.copyWith(color: Colors.white),
-          ),
+          child: Text("Your pick of rides at low price", style: BlaTextStyles.heading.copyWith(color: Colors.white)),
         ),
         SizedBox(height: 100),
 
@@ -65,10 +61,11 @@ class _HomeScreenState extends State<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // 2 - THE FORM
-              // BlaRidePreferencePicker(
-              //   initRidePreference: RidePrefsService.selectedPreference,
-              //   onRidePreferenceSelected: onRidePrefSelected,
-              // ),
+              BlaRidePreferencePicker(
+                initRidePreference: context.read<RidePreferenceState>().selectedPreference,
+                maxAllowedSeats: context.read<RidePreferenceState>().maxAllowedSeats,
+                onRidePreferenceSelected: onRidePrefSelected,
+              ),
               SizedBox(height: BlaSpacings.m),
 
               // 3 - THE HISTORY
@@ -82,18 +79,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildHistory() {
     // Reverse the history of preferences
-    List<RidePreference> history = RidePrefsService.preferenceHistory.reversed
-        .toList();
+    RidePreferenceState state = context.read<RidePreferenceState>();
+    List<RidePreference> history = state.preferenceHistory.reversed.toList();
     return SizedBox(
       height: 200, // Set a fixed height
       child: ListView.builder(
         shrinkWrap: true, // Fix ListView height issue
         physics: AlwaysScrollableScrollPhysics(),
         itemCount: history.length,
-        itemBuilder: (ctx, index) => HomeHistoryTile(
-          ridePref: history[index],
-          onPressed: () => onRidePrefSelected(history[index]),
-        ),
+        itemBuilder: (ctx, index) => HomeHistoryTile(ridePref: history[index], onPressed: () => onRidePrefSelected(history[index])),
       ),
     );
   }

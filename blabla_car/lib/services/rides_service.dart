@@ -9,18 +9,12 @@ import 'package:blabla_car/model/ride_pref/ride_pref.dart';
 class RidesService {
   static final List<Ride> allRides = RideRepositoryMock().getAllRide();
 
- 
   ///
   ///  Return the relevant rides, given the passenger preferences
   ///
   static List<Ride> getRidesFor(RidePreference preferences) {
     return allRides
-        .where(
-          (ride) =>
-              ride.departureLocation == preferences.departure &&
-              ride.arrivalLocation == preferences.arrival &&
-              ride.availableSeats >= preferences.requestedSeats
-        )
+        .where((ride) => ride.departureLocation == preferences.departure && ride.arrivalLocation == preferences.arrival && ride.availableSeats >= preferences.requestedSeats)
         .toList();
   }
 }

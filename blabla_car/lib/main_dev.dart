@@ -5,6 +5,7 @@ import 'package:blabla_car/data/repositories/ride/ride_repository_mock.dart';
 import 'package:blabla_car/data/repositories/ride_preference/ride_preference_repository.dart';
 import 'package:blabla_car/data/repositories/ride_preference/ride_preference_repository_mock.dart';
 import 'package:blabla_car/main_common.dart';
+import 'package:blabla_car/ui/states/ride_preference_state.dart';
 import 'package:provider/provider.dart';
 
 List<InheritedProvider> get devProviders {
@@ -12,6 +13,8 @@ List<InheritedProvider> get devProviders {
     Provider<LocationRepository>(create: (_) => LocationRepositoryMock()),
     Provider<RideRepository>(create: (_) => RideRepositoryMock()),
     Provider<RidePreferenceRepository>(create: (_) => RidePreferenceRepositoryMock()),
+
+    ChangeNotifierProvider<RidePreferenceState>(create: (_) => RidePreferenceState()),
   ];
 }
 
