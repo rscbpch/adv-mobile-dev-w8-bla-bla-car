@@ -5,12 +5,13 @@ import 'package:blabla_car/ui/widgets/pickers/ride_preference/bla_ride_preferenc
 import 'package:flutter/material.dart';
 
 //
-// Wrap the ride preference picker within a modal 
+// Wrap the ride preference picker within a modal
 //
 class RidePreferenceModal extends StatefulWidget {
-  const RidePreferenceModal({super.key, required this.initialPreference});
+  const RidePreferenceModal({super.key, required this.initialPreference, required this.maxAllowedSeats});
 
   final RidePreference? initialPreference;
+  final int maxAllowedSeats;
 
   @override
   State<RidePreferenceModal> createState() => _RidePreferenceModalState();
@@ -53,6 +54,7 @@ class _RidePreferenceModalState extends State<RidePreferenceModal> {
                 padding: const EdgeInsets.all(10),
                 child: BlaRidePreferencePicker(
                   initRidePreference: widget.initialPreference,
+                  maxAllowedSeats: widget.maxAllowedSeats,
                   onRidePreferenceSelected: onRidePreferenceSelected,
                 ),
               ),

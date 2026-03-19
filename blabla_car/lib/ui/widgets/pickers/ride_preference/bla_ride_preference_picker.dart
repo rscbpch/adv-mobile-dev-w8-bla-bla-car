@@ -1,6 +1,7 @@
+import 'package:blabla_car/data/repositories/location/location_repository.dart';
+import 'package:blabla_car/data/repositories/location/location_repository_mock.dart';
 import 'package:blabla_car/model/ride/locations.dart';
 import 'package:blabla_car/model/ride_pref/ride_pref.dart';
-import 'package:blabla_car/services/ride_prefs_service.dart';
 import 'package:blabla_car/ui/theme/theme.dart';
 import 'package:blabla_car/ui/widgets/buttons/bla_button.dart';
 import 'package:blabla_car/ui/widgets/buttons/bla_icon_button.dart';
@@ -21,17 +22,15 @@ import 'package:flutter/material.dart';
 class BlaRidePreferencePicker extends StatefulWidget {
   final RidePreference? initRidePreference; // optional initial preference.
 
-  const BlaRidePreferencePicker({
-    super.key,
-    this.initRidePreference,
-    required this.onRidePreferenceSelected,
-  });
+  BlaRidePreferencePicker({super.key, this.initRidePreference, required this.maxAllowedSeats, required this.onRidePreferenceSelected, LocationRepository? locationRepository})
+    : locationRepository = locationRepository ?? LocationRepositoryMock();
 
   final ValueChanged<RidePreference> onRidePreferenceSelected;
+  final int maxAllowedSeats;
+  final LocationRepository locationRepository;
 
   @override
-  State<BlaRidePreferencePicker> createState() =>
-      _BlaRidePreferencePickerState();
+  State<BlaRidePreferencePicker> createState() => _BlaRidePreferencePickerState();
 }
 
 class _BlaRidePreferencePickerState extends State<BlaRidePreferencePicker> {
@@ -79,7 +78,10 @@ class _BlaRidePreferencePickerState extends State<BlaRidePreferencePicker> {
     // 1- Select a location
     Location? selectedLocation = await Navigator.of(context).push<Location>(
       AnimationUtils.createBottomToTopRoute(
-        BlaLocationPicker(initLocation: departure),
+        BlaLocationPicker(
+          initLocation: departure,
+          locationRepository: widget.locationRepository
+        ),
       ),
     );
 
@@ -95,7 +97,10 @@ class _BlaRidePreferencePickerState extends State<BlaRidePreferencePicker> {
     // 1- Select a arrival
     Location? selectedLocation = await Navigator.of(context).push<Location>(
       AnimationUtils.createBottomToTopRoute(
-        BlaLocationPicker(initLocation: arrival),
+        BlaLocationPicker(
+          initLocation: arrival,
+          locationRepository: widget.locationRepository
+        ),
       ),
     );
 
@@ -113,7 +118,7 @@ class _BlaRidePreferencePickerState extends State<BlaRidePreferencePicker> {
       AnimationUtils.createRightToLeftRoute(
         BlaSeatPicker(
           initSeats: requestedSeats,
-          maxSeat: RidePrefsService.maxAllowedSeats,
+          maxSeat: widget.maxAllowedSeats
         ),
       ),
     );
@@ -160,8 +165,7 @@ class _BlaRidePreferencePickerState extends State<BlaRidePreferencePicker> {
   // ----------------------------------
   // Compute the widgets rendering
   // ----------------------------------
-  String get departureLabel =>
-      departure != null ? departure!.name : "Leaving from";
+  String get departureLabel => departure != null ? departure!.name : "Leaving from";
   String get arrivalLabel => arrival != null ? arrival!.name : "Going to";
 
   bool get showDeparturePLaceHolder => departure == null;
@@ -254,8 +258,7 @@ class RidePrefInput extends StatelessWidget {
     this.isPlaceHolder = false,
   });
 
-  Color get textColor =>
-      isPlaceHolder ? BlaColors.textLight : BlaColors.textNormal;
+  Color get textColor => isPlaceHolder ? BlaColors.textLight : BlaColors.textNormal;
 
   @override
   Widget build(BuildContext context) {

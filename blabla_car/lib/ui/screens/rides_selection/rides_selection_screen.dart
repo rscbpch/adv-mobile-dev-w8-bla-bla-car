@@ -43,20 +43,20 @@ class _RidesSelectionScreenState extends State<RidesSelectionScreen> {
 
   void onPreferencePressed() async {
     // 1 - Navigate to the rides preference picker
-    RidePreference? newPreference = await Navigator.of(context)
-        .push<RidePreference>(
-          AnimationUtils.createRightToLeftRoute(
-            RidePreferenceModal(initialPreference: selectedRidePreference),
-          ),
-        );
+    // RidePreference? newPreference = await Navigator.of(context)
+    //     .push<RidePreference>(
+    //       AnimationUtils.createRightToLeftRoute(
+    //         RidePreferenceModal(initialPreference: selectedRidePreference),
+    //       ),
+    //     );
 
-    if (newPreference != null) {
-      // 2 - Ask the service to update the current preference
-      RidePrefsService.selectPreference(newPreference);
+    // if (newPreference != null) {
+    //   // 2 - Ask the service to update the current preference
+    //   RidePrefsService.selectPreference(newPreference);
 
-      // 3 -   Update the widget state  - TODO Improve this with proper state managagement
-      setState(() {});
-    }
+    //   // 3 -   Update the widget state  - TODO Improve this with proper state managagement
+    //   setState(() {});
+    // }
   }
 
   @override

@@ -65,10 +65,10 @@ class _HomeScreenState extends State<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // 2 - THE FORM
-              BlaRidePreferencePicker(
-                initRidePreference: RidePrefsService.selectedPreference,
-                onRidePreferenceSelected: onRidePrefSelected,
-              ),
+              // BlaRidePreferencePicker(
+              //   initRidePreference: RidePrefsService.selectedPreference,
+              //   onRidePreferenceSelected: onRidePrefSelected,
+              // ),
               SizedBox(height: BlaSpacings.m),
 
               // 3 - THE HISTORY
