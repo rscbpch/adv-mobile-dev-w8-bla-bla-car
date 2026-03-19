@@ -47,57 +47,66 @@ class _BlaSeatPickerState extends State<BlaSeatPicker> {
 
   @override
   Widget build(BuildContext context) {
+    final viewInsets = MediaQuery.of(context).viewInsets;
+
     return Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.all(BlaSpacings.l),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Back icon
-            BlaIconButton(onPressed: onBackTap, icon: Icons.close),
-            SizedBox(height: BlaSpacings.m),
-
-            // Title
-            Text(
-              "Number of seats to book",
-              style: BlaTextStyles.title.copyWith(color: BlaColors.textNormal),
-            ),
-
-            // Form
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      body: SafeArea(
+        child: AnimatedPadding(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+          padding: EdgeInsets.only(bottom: viewInsets.bottom),
+          child: Padding(
+            padding: const EdgeInsets.all(BlaSpacings.l),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                BlaCircleButton(
-                  icon: Icons.remove,
-                  type: CircleButtonType.secondary,
-                  disabled: minusDisabled,
-                  onPressed: onMinus,
-                ),
+                // Back icon
+                BlaIconButton(onPressed: onBackTap, icon: Icons.close),
+                SizedBox(height: BlaSpacings.m),
+          
+                // Title
                 Text(
-                  "$selectedSeat",
-                  style: TextStyle(
-                    fontSize: 60,
-                    fontWeight: FontWeight.w500,
-                    color: BlaColors.textNormal,
-                  ),
+                  "Number of seats to book",
+                  style: BlaTextStyles.title.copyWith(color: BlaColors.textNormal),
                 ),
-                BlaCircleButton(
-                  icon: Icons.add,
-                  type: CircleButtonType.secondary,
-                   disabled: plusDisabled,
-                  onPressed: onPlus,
+          
+                // Form
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    BlaCircleButton(
+                      icon: Icons.remove,
+                      type: CircleButtonType.secondary,
+                      disabled: minusDisabled,
+                      onPressed: onMinus,
+                    ),
+                    Text(
+                      "$selectedSeat",
+                      style: TextStyle(
+                        fontSize: 60,
+                        fontWeight: FontWeight.w500,
+                        color: BlaColors.textNormal,
+                      ),
+                    ),
+                    BlaCircleButton(
+                      icon: Icons.add,
+                      type: CircleButtonType.secondary,
+                       disabled: plusDisabled,
+                      onPressed: onPlus,
+                    ),
+                  ],
+                ),
+          
+                Spacer(flex: 1),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    BlaCircleButton(icon: Icons.arrow_forward, onPressed: onSubmit),
+                  ],
                 ),
               ],
             ),
-
-            Spacer(flex: 1),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                BlaCircleButton(icon: Icons.arrow_forward, onPressed: onSubmit),
-              ],
-            ),
-          ],
+          ),
         ),
       ),
     );

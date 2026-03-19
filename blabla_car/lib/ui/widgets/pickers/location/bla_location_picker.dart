@@ -60,33 +60,42 @@ class _BlaLocationPickerState extends State<BlaLocationPicker> {
 
   @override
   Widget build(BuildContext context) {
+    final viewInsets = MediaQuery.of(context).viewInsets;
+
     return Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.only(
-          left: BlaSpacings.m,
-          right: BlaSpacings.m,
-          top: BlaSpacings.s,
-        ),
-        child: Column(
-          children: [
-            LocationSearchBar(
-              initSearch: currentSearchText,
-              onBackTap: onBackTap,
-              onSearchChanged: onSearchChanged,
+      body: SafeArea(
+        child: AnimatedPadding(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+          padding: EdgeInsets.only(bottom: viewInsets.bottom),
+          child: Padding(
+            padding: const EdgeInsets.only(
+              left: BlaSpacings.m,
+              right: BlaSpacings.m,
+              top: BlaSpacings.s,
             ),
-
-            SizedBox(height: 20),
-
-            Expanded(
-              child: ListView.builder(
-                itemCount: filteredLocation.length,
-                itemBuilder: (context, index) => LocationTile(
-                  location: filteredLocation[index],
-                  onTap: onTap,
+            child: Column(
+              children: [
+                LocationSearchBar(
+                  initSearch: currentSearchText,
+                  onBackTap: onBackTap,
+                  onSearchChanged: onSearchChanged,
                 ),
-              ),
+          
+                SizedBox(height: 20),
+          
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: filteredLocation.length,
+                    itemBuilder: (context, index) => LocationTile(
+                      location: filteredLocation[index],
+                      onTap: onTap,
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

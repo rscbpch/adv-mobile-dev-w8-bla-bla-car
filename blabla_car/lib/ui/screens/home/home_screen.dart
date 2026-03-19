@@ -15,61 +15,70 @@ const String blablaHomeImagePath = 'assets/images/blabla_home.png';
 /// - Enter his/her ride preference and launch a search on it
 /// - Or select a last entered ride preferences and launch a search on it
 ///
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
-  @override
-  State<HomeScreen> createState() => _HomeScreenState();
-}
-
-class _HomeScreenState extends State<HomeScreen> {
-  void onRidePrefSelected(RidePreference selectedPreference) async {
-    // 1- Ask the state to update the current preference
+  void _onRidePrefSelected(BuildContext context, RidePreference selectedPreference) async {
+    // Update preference in global state
     context.read<RidePreferenceState>().selectPreference(selectedPreference);
 
-    // 2 - Navigate to the rides screen
+    // Navigate to rides screen
     await Navigator.of(context).push(AnimationUtils.createBottomToTopRoute(RidesSelectionScreen()));
-
-    // 3 - After wait  - Update the state   - TODO Improve this with proper state managagement
-    setState(() {});
   }
 
   @override
-  Widget build(context) {
-    return Stack(children: [_buildBackground(), _buildForeground()]);
-  }
+  Widget build(BuildContext context) {
+    final ridePreferenceState = context.watch<RidePreferenceState>();
+    final topPadding = MediaQuery.of(context).padding.top;
 
-  Widget _buildForeground() {
-    return Column(
+    return Stack(
       children: [
-        // 1 - THE HEADER
-        SizedBox(height: 16),
-        Align(
-          alignment: AlignmentGeometry.center,
-          child: Text("Your pick of rides at low price", style: BlaTextStyles.heading.copyWith(color: Colors.white)),
-        ),
-        SizedBox(height: 100),
-
-        Container(
-          margin: EdgeInsets.symmetric(horizontal: BlaSpacings.xxl),
-          decoration: BoxDecoration(
-            color: Colors.white, // White background
-            borderRadius: BorderRadius.circular(16), // Rounded corners
-          ),
+        _buildBackground(),
+        SizedBox(
+          width: double.infinity,
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // 2 - THE FORM
-              BlaRidePreferencePicker(
-                initRidePreference: context.read<RidePreferenceState>().selectedPreference,
-                maxAllowedSeats: context.read<RidePreferenceState>().maxAllowedSeats,
-                onRidePreferenceSelected: onRidePrefSelected,
-              ),
-              SizedBox(height: BlaSpacings.m),
+              SizedBox(height: topPadding + 16),
 
-              // 3 - THE HISTORY
-              _buildHistory(),
+              // 1 - THE HEADER
+              SizedBox( // ← from v1 (constrained width + rich styling)
+                width: 250,
+                child: Text(
+                  'Your pick of rides at low prices',
+                  style: BlaTextStyles.heading.copyWith(
+                    color: BlaColors.white,
+                    fontWeight: FontWeight.w500,
+                    height: 1.2,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+
+              SizedBox(height: 100),
+          
+              Container(
+                margin: EdgeInsets.symmetric(horizontal: BlaSpacings.xxl),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // 2 - THE FORM
+                    BlaRidePreferencePicker(
+                      initRidePreference: ridePreferenceState.selectedPreference,
+                      maxAllowedSeats: ridePreferenceState.maxAllowedSeats,
+                      onRidePreferenceSelected: (pref) => _onRidePrefSelected(context, pref),
+                    ),
+                    SizedBox(height: BlaSpacings.m),
+          
+                    // 3 - THE HISTORY
+                    _buildHistory(context, ridePreferenceState.preferenceHistory),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
@@ -77,17 +86,16 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildHistory() {
+  Widget _buildHistory(BuildContext context, List<RidePreference> preferenceHistory) {
     // Reverse the history of preferences
-    RidePreferenceState state = context.read<RidePreferenceState>();
-    List<RidePreference> history = state.preferenceHistory.reversed.toList();
+    List<RidePreference> history = preferenceHistory.reversed.toList();
     return SizedBox(
       height: 200, // Set a fixed height
       child: ListView.builder(
         shrinkWrap: true, // Fix ListView height issue
         physics: AlwaysScrollableScrollPhysics(),
         itemCount: history.length,
-        itemBuilder: (ctx, index) => HomeHistoryTile(ridePref: history[index], onPressed: () => onRidePrefSelected(history[index])),
+        itemBuilder: (ctx, index) => HomeHistoryTile(ridePref: history[index], onPressed: () => _onRidePrefSelected(context, history[index])),
       ),
     );
   }
