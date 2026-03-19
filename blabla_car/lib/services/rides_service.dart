@@ -1,4 +1,4 @@
-import 'package:blabla_car/data/dummy_data.dart';
+import 'package:blabla_car/data/repositories/ride/ride_repository_mock.dart';
 import 'package:blabla_car/model/ride/ride.dart';
 import 'package:blabla_car/model/ride_pref/ride_pref.dart';
 
@@ -7,7 +7,7 @@ import 'package:blabla_car/model/ride_pref/ride_pref.dart';
 ///   - The list of available rides
 ///
 class RidesService {
-  static List<Ride> allRides = fakeRides;
+  static final List<Ride> allRides = RideRepositoryMock().getAllRide();
 
  
   ///

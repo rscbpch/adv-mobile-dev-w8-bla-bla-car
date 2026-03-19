@@ -1,4 +1,4 @@
-import 'package:blabla_car/data/dummy_data.dart';
+import 'package:blabla_car/data/repositories/ride/ride_repository_mock.dart';
 import 'package:blabla_car/model/ride/locations.dart';
 
 ////
