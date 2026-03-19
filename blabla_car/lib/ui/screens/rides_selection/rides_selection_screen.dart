@@ -1,7 +1,6 @@
-import 'package:blabla_car/data/repositories/ride/ride_repository.dart';
 import 'package:blabla_car/model/ride/ride.dart';
 import 'package:blabla_car/model/ride_pref/ride_pref.dart';
-import 'package:blabla_car/ui/states/ride_preference_state.dart';
+import 'package:blabla_car/ui/screens/rides_selection/view_model/ride_selection_view_model.dart';
 import 'package:blabla_car/ui/screens/rides_selection/widgets/rides_selection_header.dart';
 import 'package:blabla_car/ui/screens/rides_selection/widgets/rides_selection_tile.dart';
 import 'package:blabla_car/ui/theme/theme.dart';
@@ -16,15 +15,10 @@ import 'package:provider/provider.dart';
 ///   -  re-define the ride preferences
 ///   -  activate some filters.
 ///
-class RidesSelectionScreen extends StatefulWidget {
+class RidesSelectionScreen extends StatelessWidget {
   const RidesSelectionScreen({super.key});
 
-  @override
-  State<RidesSelectionScreen> createState() => _RidesSelectionScreenState();
-}
-
-class _RidesSelectionScreenState extends State<RidesSelectionScreen> {
-  void onBackTap() {
+  void onBackTap(BuildContext context) {
     Navigator.pop(context);
   }
 
@@ -36,62 +30,65 @@ class _RidesSelectionScreenState extends State<RidesSelectionScreen> {
     // Later
   }
 
-  RidePreference get selectedRidePreference =>
-      context.read<RidePreferenceState>().selectedPreference!; // not null at this state
+  void onPreferencePressed(BuildContext context, RideSelectionViewModel viewModel) async {
+    final selectedRidePreference = viewModel.selectedPreference;
+    if (selectedRidePreference == null) {
+      return;
+    }
 
-  List<Ride> get matchingRides {
-    final rideRepository = context.read<RideRepository>();
-    return rideRepository.getRidesFor(selectedRidePreference);
-  }
-
-  void onPreferencePressed() async {
     // 1 - Navigate to the rides preference picker
-    RidePreference? newPreference = await Navigator.of(context)
-        .push<RidePreference>(
-          AnimationUtils.createRightToLeftRoute(
-            RidePreferenceModal(
-              initialPreference: selectedRidePreference,
-              maxAllowedSeats: context.read<RidePreferenceState>().maxAllowedSeats,
-            ),
-          ),
-        );
+    RidePreference? newPreference = await Navigator.of(
+      context,
+    ).push<RidePreference>(AnimationUtils.createRightToLeftRoute(RidePreferenceModal(initialPreference: selectedRidePreference, maxAllowedSeats: viewModel.maxAllowedSeats)));
 
     if (newPreference != null) {
-      // 2 - Ask the state to update the current preference
-      context.read<RidePreferenceState>().selectPreference(newPreference);
-
-      // 3 -   Update the widget state  - TODO Improve this with proper state managagement
-      setState(() {});
+      // 2 - Ask the view model to update the current preference in global state
+      viewModel.selectPreference(newPreference);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final viewModel = context.watch<RideSelectionViewModel>();
+    final selectedRidePreference = viewModel.selectedPreference;
+    final matchingRides = viewModel.matchingRides;
+
+    if (selectedRidePreference == null) {
+      return Scaffold(
+        body: Center(child: Text('No ride preference selected yet.', style: BlaTextStyles.body)),
+      );
+    }
+
+    final viewInsets = MediaQuery.of(context).viewInsets;
+
     return Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.only(
-          left: BlaSpacings.m, right: BlaSpacings.m, top: BlaSpacings.s),
-        child: Column(
-          children: [
-            RideSelectionHeader(
-              ridePreference: selectedRidePreference,
-              onBackPressed: onBackTap,
-              onFilterPressed: onFilterPressed,
-              onPreferencePressed: onPreferencePressed,
-            ),
-        
-            SizedBox(height: 100),
-        
-            Expanded(
-              child: ListView.builder(
-                itemCount: matchingRides.length,
-                itemBuilder: (ctx, index) => RideSelectionTile(
-                  ride: matchingRides[index],
-                  onPressed: () => onRideSelected(matchingRides[index]),
+      body: SafeArea(
+        child: AnimatedPadding(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+          padding: EdgeInsets.only(bottom: viewInsets.bottom),
+          child: Padding(
+            padding: const EdgeInsets.only(left: BlaSpacings.m, right: BlaSpacings.m, top: BlaSpacings.s),
+            child: Column(
+              children: [
+                RideSelectionHeader(
+                  ridePreference: selectedRidePreference,
+                  onBackPressed: () => onBackTap(context),
+                  onFilterPressed: onFilterPressed,
+                  onPreferencePressed: () => onPreferencePressed(context, viewModel),
                 ),
-              ),
+          
+                SizedBox(height: 20),
+          
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: matchingRides.length,
+                    itemBuilder: (ctx, index) => RideSelectionTile(ride: matchingRides[index], onPressed: () => onRideSelected(matchingRides[index])),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
